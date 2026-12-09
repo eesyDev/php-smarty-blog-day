@@ -15,6 +15,48 @@ final class PostRepository
     {
     }
 
+    public function find(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . self::CARD_FIELDS . ', p.content FROM posts p WHERE p.id = :id'
+        );
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    /** Атомарный инкремент на стороне БД: без гонки при одновременных запросах. */
+    public function incrementViews(int $id): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE posts SET views = views + 1 WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+    }
+
+    /**
+     * Похожие статьи: те, у которых больше всего общих категорий с текущей.
+     * При равенстве — более свежие.
+     */
+    public function findSimilar(int $postId, int $limit): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . self::CARD_FIELDS . ', COUNT(*) AS common_categories
+             FROM post_category current_pc
+             JOIN post_category pc
+                  ON pc.category_id = current_pc.category_id
+                 AND pc.post_id <> current_pc.post_id
+             JOIN posts p ON p.id = pc.post_id
+             WHERE current_pc.post_id = :post_id
+             GROUP BY p.id
+             ORDER BY common_categories DESC, p.published_at DESC
+             LIMIT :limit'
+        );
+        $stmt->bindValue('post_id', $postId, PDO::PARAM_INT);
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
     public function countByCategory(int $categoryId): int
     {
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM post_category WHERE category_id = :category_id');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controller\CategoryController;
 use App\Controller\HomeController;
+use App\Controller\PostController;
 use App\Core\NotFoundException;
 use App\Core\Router;
 use App\Core\View;
@@ -15,6 +16,7 @@ $view = new View(__DIR__ . '/../templates', __DIR__ . '/../templates_c');
 $router = new Router($view);
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/category/{id}', [CategoryController::class, 'show']);
+$router->get('/post/{id}', [PostController::class, 'show']);
 
 try {
     $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
