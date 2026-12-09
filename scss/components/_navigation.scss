@@ -1,0 +1,50 @@
+@use "../variables" as *;
+
+.sort {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: $color-muted;
+
+    &__link {
+        padding: 6px 14px;
+        border: 1px solid $color-border;
+        border-radius: 999px;
+        background: $color-surface;
+        font-size: 14px;
+
+        &--active {
+            border-color: $color-accent;
+            background: $color-accent;
+            color: #fff;
+
+            &:hover {
+                color: #fff;
+            }
+        }
+    }
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 40px;
+
+    &__link {
+        min-width: 40px;
+        padding: 8px 12px;
+        border: 1px solid $color-border;
+        border-radius: 8px;
+        background: $color-surface;
+        text-align: center;
+
+        &--active {
+            border-color: $color-accent;
+            background: $color-accent;
+            color: #fff;
+        }
+    }
+}

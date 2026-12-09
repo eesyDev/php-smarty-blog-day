@@ -34,5 +34,13 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
 
+  # Одноразовая сборка SCSS -> public/css/main.css при старте окружения.
+  assets:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: sh -c "npm install --no-audit --no-fund && npm run build"
+
 volumes:
   mysql_data:

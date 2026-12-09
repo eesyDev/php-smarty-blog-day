@@ -1,0 +1,86 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.container {
+    max-width: $container-width;
+    margin: 0 auto;
+    padding: 0 $gap;
+}
+
+.header {
+    background: $color-surface;
+    border-bottom: 1px solid $color-border;
+
+    &__logo {
+        display: inline-block;
+        padding: 18px 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: $color-text;
+    }
+}
+
+.main {
+    padding-top: 40px;
+    padding-bottom: 64px;
+}
+
+.footer {
+    padding: 24px 0;
+    border-top: 1px solid $color-border;
+    color: $color-muted;
+    font-size: 14px;
+}
+
+.post-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $gap;
+
+    @include below($breakpoint-md) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include below($breakpoint-sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.category-section {
+    margin-bottom: 56px;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+
+        h2 {
+            margin: 0;
+
+            a {
+                color: inherit;
+            }
+        }
+    }
+}
+
+.category-header {
+    margin-bottom: 24px;
+
+    p {
+        color: $color-muted;
+        margin: 0;
+    }
+}
+
+.error-page {
+    text-align: center;
+    padding: 64px 0;
+
+    h1 {
+        font-size: 96px;
+        color: $color-accent;
+    }
+}
