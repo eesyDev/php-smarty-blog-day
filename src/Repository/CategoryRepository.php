@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use PDO;
+
+final class CategoryRepository
+{
+    public function __construct(private readonly PDO $pdo)
+    {
+    }
+
+    /** Категории, в которых есть хотя бы одна статья. */
+    public function findNotEmpty(): array
+    {
+        return $this->pdo->query(
+            'SELECT c.id, c.name, c.description
+             FROM categories c
+             WHERE EXISTS (SELECT 1 FROM post_category pc WHERE pc.category_id = c.id)
+             ORDER BY c.name'
+        )->fetchAll();
+    }
+}
