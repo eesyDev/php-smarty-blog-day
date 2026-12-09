@@ -15,6 +15,32 @@ final class PostRepository
     {
     }
 
+    public function countByCategory(int $categoryId): int
+    {
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM post_category WHERE category_id = :category_id');
+        $stmt->execute(['category_id' => $categoryId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function findByCategory(int $categoryId, PostSort $sort, int $limit, int $offset): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . self::CARD_FIELDS . '
+             FROM posts p
+             JOIN post_category pc ON pc.post_id = p.id
+             WHERE pc.category_id = :category_id
+             ORDER BY ' . $sort->orderBy() . '
+             LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue('category_id', $categoryId, PDO::PARAM_INT);
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue('offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
     /**
      * Последние $limit статей каждой категории одним запросом.
      * ROW_NUMBER() нумерует статьи внутри каждой категории от новой к старой,

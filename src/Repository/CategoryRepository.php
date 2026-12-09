@@ -12,6 +12,14 @@ final class CategoryRepository
     {
     }
 
+    public function find(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT id, name, description FROM categories WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch() ?: null;
+    }
+
     /** Категории, в которых есть хотя бы одна статья. */
     public function findNotEmpty(): array
     {

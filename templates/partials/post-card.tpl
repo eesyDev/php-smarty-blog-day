@@ -7,7 +7,7 @@
         <p class="post-card__description">{$post.description}</p>
         <div class="post-card__meta">
             <time datetime="{$post.published_at}">{$post.published_at|date_format:"%d.%m.%Y"}</time>
-            <span>{$post.views} просмотров</span>
+            <span>Просмотров: {$post.views}</span>
         </div>
     </div>
 </article>
