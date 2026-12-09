@@ -2,12 +2,25 @@
 
 declare(strict_types=1);
 
+use App\Controller\HomeController;
+use App\Core\NotFoundException;
+use App\Core\Router;
+use App\Core\View;
+
 require __DIR__ . '/../vendor/autoload.php';
 
-$smarty = new \Smarty\Smarty();
-$smarty->setTemplateDir(__DIR__ . '/../templates');
-$smarty->setCompileDir(__DIR__ . '/../templates_c');
-$smarty->setEscapeHtml(true);
+$view = new View(__DIR__ . '/../templates', __DIR__ . '/../templates_c');
 
-$smarty->assign('message', 'Hello from Smarty!');
-$smarty->display('hello.tpl');
+$router = new Router($view);
+$router->get('/', [HomeController::class, 'index']);
+
+try {
+    $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
+} catch (NotFoundException) {
+    http_response_code(404);
+    $view->render('errors/404.tpl');
+} catch (Throwable $e) {
+    error_log((string) $e);
+    http_response_code(500);
+    $view->render('errors/500.tpl');
+}
