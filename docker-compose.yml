@@ -8,8 +8,11 @@ services:
       DB_NAME: blog
       DB_USER: blog
       DB_PASS: secret
+    # Зависимости ставятся при старте, чтобы проект запускался сразу после git clone.
+    command: sh -c "composer install --no-interaction && chmod -R 777 templates_c && php-fpm"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
 
   nginx:
     image: nginx:1.27-alpine
@@ -33,6 +36,11 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ublog", "-psecret"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
 
   # Одноразовая сборка SCSS -> public/css/main.css при старте окружения.
   assets:
